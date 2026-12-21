@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@import '@penny/ui/styles.css';
+@source '../../../packages/ui/src';
+@source '../entrypoints';
