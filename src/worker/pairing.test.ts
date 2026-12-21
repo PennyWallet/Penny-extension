@@ -6,6 +6,7 @@ import { createPairing, PAIRING_TTL_MS } from './pairing.js';
 const env = {
   NETWORK: 'stellar:testnet',
   RPC_URL: 'https://soroban-testnet.stellar.org',
+  HORIZON_URL: 'https://horizon-testnet.stellar.org',
   USDC_SAC: 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA',
   USDC_ISSUER: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
   ACCOUNT_WASM_HASH: 'c514d35e'.padEnd(64, '0'),
