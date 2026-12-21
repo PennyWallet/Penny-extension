@@ -18,10 +18,26 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'wxt';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
+import { publicEnv } from './src/public-env.js';
+
+const hub = (file: string): string => fileURLToPath(new URL(`../../${file}`, import.meta.url));
+const readEnvFile = (file: string): Record<string, string | undefined> =>
+  existsSync(hub(file)) ? parseEnv(readFileSync(hub(file), 'utf8')) : {};
 
 export default defineConfig({
   manifestVersion: 3,
-  vite: () => ({ plugins: [react(), tailwindcss()] }),
+  // Public config only (allowlist, T21): .env.example < hub .env < process env, like the PWA.
+  vite: () => ({
+    plugins: [react(), tailwindcss()],
+    define: {
+      __PENNY_PUBLIC_ENV__: JSON.stringify(
+        publicEnv(readEnvFile('.env.example'), readEnvFile('.env'), process.env),
+      ),
+    },
+  }),
   manifest: {
     name: 'Penny (testnet)',
     description:
