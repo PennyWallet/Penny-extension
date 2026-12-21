@@ -12,6 +12,7 @@
   "include": [
     "src",
     "entrypoints",
-    "*.ts"
+    "*.ts",
+    ".wxt/types/paths.d.ts"
   ]
 }
