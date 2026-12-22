@@ -10,6 +10,7 @@ export const PUBLIC_CONFIG_KEYS = [
   'NETWORK',
   'RPC_URL',
   'HORIZON_URL',
+  'INDEXER_URL',
   'USDC_SAC',
   'USDC_ISSUER',
   'ACCOUNT_WASM_HASH',

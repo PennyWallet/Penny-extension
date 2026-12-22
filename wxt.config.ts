@@ -43,9 +43,13 @@ export default defineConfig({
     description:
       'Pays HTTP 402 pages on Stellar testnet within limits enforced on-chain. Test USDC only.',
     permissions: ['storage', 'webRequest', 'declarativeNetRequestWithHostAccess', 'alarms'],
-    host_permissions: ['http://localhost:8787/*'],
+    // The demo shops, local and live (D25); every other site is opt-in per site.
+    host_permissions: ['http://localhost:8787/*', 'https://penny-shops.vercel.app/*'],
     optional_host_permissions: ['https://*/*', 'http://*/*'],
-    externally_connectable: { matches: ['http://localhost:5173/*'] },
+    // Only the Penny web app, local and live (D25), may send the pairing result.
+    externally_connectable: {
+      matches: ['http://localhost:5173/*', 'https://penny-wallet-app.vercel.app/*'],
+    },
     incognito: 'not_allowed',
     key: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyAYEMXmfko0SKT480CY2a4MeeRCkSUq9eR/uJDtnoHHd9SShAg5p5MkL0Ceqz7U+Jubfs/LivhsPz2b5JaG0XJxedxyWqpbqMnlJ4C6P/yizPdmoK6EUX+x5xJVufnMeiEYZNc4YmN+3FlAU9CEuKAV3b1E6usIIZjJl/eyOtc2HGnNHDB9kq612jKu+v098Ix3PZVBGlxgW8HXABNAJDqnA6vC4f9oewfOt2SKvYrgUg0cxUlTL+cCZW5uT1wj0EobKEl9AcBA7y5fkvAvlazjOZ0zJi4r52IG+JECOpLfDOUn0vfyOEf5HWOGAgg2v5HRR2reKtBxtNIn3PWTpwIDAQAB',
   },
