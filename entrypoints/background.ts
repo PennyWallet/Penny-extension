@@ -157,7 +157,9 @@ export default defineBackground(() => {
       const key = `${NOTICE_KEY}:${tabId}`;
       if (notice === undefined) await browser.storage.session.remove(key);
       else await browser.storage.session.set({ [key]: notice });
-      await browser.action.setBadgeBackgroundColor({ tabId, color: '#8f4020' });
+      // Night ledger signal yellow with dark text (D27): reads on light and dark toolbars.
+      await browser.action.setBadgeBackgroundColor({ tabId, color: '#e9b44c' });
+      await browser.action.setBadgeTextColor({ tabId, color: '#0b1210' });
       await browser.action.setBadgeText({ tabId, text: notice === undefined ? '' : '!' });
     },
     changed,

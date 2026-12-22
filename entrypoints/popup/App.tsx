@@ -27,7 +27,7 @@ export function App() {
       <main className="space-y-4 p-4">
         <header className="flex items-center gap-2">
           <img src="/penny-mark.svg" alt="" className="size-6" />
-          <h1 className="font-serif text-lead">Penny</h1>
+          <h1 className="font-display text-lead">Penny</h1>
         </header>
         {loaded.ok ? (
           <Body />

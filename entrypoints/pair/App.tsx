@@ -26,7 +26,7 @@ export function App() {
     <div className="min-h-dvh bg-paper text-ink">
       <TestnetBanner />
       <main className="space-y-5 p-6">
-        <h1 className="font-serif text-title">Connect Penny</h1>
+        <h1 className="font-display text-title">Connect Penny</h1>
         {s?.status === 'waiting' && (
           <>
             <p className="text-ink-2">
