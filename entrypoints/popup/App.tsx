@@ -7,12 +7,10 @@
  * Roadmap: R6.07, R7.01 · Req: S2, L4
  */
 import { DEFAULTS, formatUsdc, type DeviceKey, type SiteRule } from '@penny/core';
-import { CapMeter, Money, ReceiptRow, TestnetBanner } from '@penny/ui';
+import { CapMeter, explorerTx, Money, ReceiptRow, TestnetBanner, timeAgo } from '@penny/ui';
 import { useState } from 'react';
 import { browser } from 'wxt/browser';
 import { loadConfig } from '../../src/config.js';
-import { explorerTx } from '../../src/lib/explorer.js';
-import { timeAgo } from '../../src/lib/time.js';
 import { NOTICE_KEY, PAIRING_KEY, pairingState, type PairingState } from '../../src/messages.js';
 import { getReader } from '../../src/reader.js';
 import { useLoad } from '../../src/use-load.js';
