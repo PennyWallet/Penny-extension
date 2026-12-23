@@ -109,6 +109,7 @@ export function createPairing(deps: PairingDeps) {
       }
       const device: DeviceKey = {
         id: pending.deviceId,
+        walletId: callback.contractId,
         contextRuleId: callback.ruleId,
         publicKey: pending.publicKey,
         surface: 'extension',

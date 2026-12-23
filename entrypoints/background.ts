@@ -6,7 +6,7 @@
  *
  * Roadmap: R6.02, R6.03, R6.04, R6.05, R6.06 · Req: S2, PAY8, B8 · Design: FLOW.md §3.3
  */
-import { createPenny, formatUsdc, rpcChainIo, type Penny } from '@penny/core';
+import { activeDevice, createPenny, formatUsdc, rpcChainIo, type Penny } from '@penny/core';
 import { browser, type Browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { loadConfig } from '../src/config.js';
@@ -95,8 +95,7 @@ export default defineBackground(() => {
   );
 
   // ---- approvals, pairing, paywall
-  const extensionDevice = async () =>
-    (await platform.store.devices.list()).find((d) => d.surface === 'extension' && !d.revoked);
+  const extensionDevice = () => activeDevice(platform.store, 'extension');
   const approvals = createApprovals({
     async openWindow(id) {
       const w = await browser.windows.create({
@@ -226,7 +225,13 @@ export default defineBackground(() => {
   void sweep();
   void browser.alarms.create('penny-sweep', { periodInMinutes: 1 });
   browser.alarms.onAlarm.addListener((a) => {
-    if (a.name === 'penny-sweep') void sweep();
+    if (a.name !== 'penny-sweep') return;
+    void sweep();
+    // A payment whose answer got lost can land or expire after the page gave up on it.
+    void penny.receipts.recheck().then(
+      (r) => r.length > 0 && changed(),
+      () => {},
+    );
   });
   void penny.receipts.reconcile().then(
     (r) => r.length > 0 && changed(),

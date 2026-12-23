@@ -6,7 +6,7 @@
  *
  * Roadmap: R6.07, R7.01 · Req: S2, L4
  */
-import { DEFAULTS, formatUsdc, type DeviceKey, type SiteRule } from '@penny/core';
+import { DEFAULTS, formatUsdc, walletDevices, type DeviceKey, type SiteRule } from '@penny/core';
 import { CapMeter, explorerTx, Money, ReceiptRow, TestnetBanner, timeAgo } from '@penny/ui';
 import { useState } from 'react';
 import { browser } from 'wxt/browser';
@@ -78,7 +78,7 @@ function Body() {
   const state = useLoad('state', async () => {
     const [wallet, devices, pairingRaw, tab] = await Promise.all([
       platform.store.wallet.get(),
-      platform.store.devices.list(),
+      walletDevices(platform.store),
       browser.storage.local.get(PAIRING_KEY),
       currentTab(),
     ]);
