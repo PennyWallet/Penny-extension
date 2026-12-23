@@ -51,7 +51,7 @@ describe('extension approvals', () => {
   it('sends the window what to show (amount as AmountStr) and resolves with its answer', async () => {
     const { a, opened } = setup();
     const answer = a.approver.ask(req(), { kind: 'ask', reason: 'untrusted_site' });
-    await Promise.resolve();
+    await vi.waitFor(() => expect(opened.length).toBeGreaterThan(0), { interval: 1 });
     const w = port(opened[0] ?? '');
     a.connect(w.p);
     expect(w.sent[0]).toMatchObject({
@@ -67,7 +67,7 @@ describe('extension approvals', () => {
   it('closing the window, or never connecting, is a "no"', async () => {
     const { a, opened } = setup();
     const closed = a.approver.ask(req(), { kind: 'ask', reason: 'over_autopay' });
-    await Promise.resolve();
+    await vi.waitFor(() => expect(opened.length).toBeGreaterThan(0), { interval: 1 });
     const w = port(opened[0] ?? '');
     a.connect(w.p);
     w.close();
@@ -88,10 +88,44 @@ describe('extension approvals', () => {
     expect(a.openCount()).toBe(1);
   });
 
+  it('shows what is left today, and still opens when that read fails', async () => {
+    for (const [remaining, want] of [
+      [() => Promise.resolve('4.95 USDC left today'), '4.95 USDC left today'],
+      [() => Promise.reject(new Error('rpc down')), undefined],
+    ] as const) {
+      const opened: string[] = [];
+      const a = createApprovals({
+        openWindow: (id) => (opened.push(id), Promise.resolve(1)),
+        focusWindow: () => Promise.resolve(),
+        newId: () => 'x',
+        remaining,
+      });
+      const answer = a.approver.ask(req(), { kind: 'ask', reason: 'untrusted_site' });
+      await vi.waitFor(() => expect(opened).toHaveLength(1));
+      const w = port('x');
+      a.connect(w.p);
+      expect((w.sent[0] as { remainingLabel?: string }).remainingLabel).toBe(want);
+      w.close();
+      await answer;
+    }
+  });
+
+  it('a window that cannot open is an error, not a "no" that counts toward muting', async () => {
+    const a = createApprovals({
+      openWindow: () => Promise.reject(new Error('no window')),
+      focusWindow: () => Promise.resolve(),
+      newId: () => 'x',
+    });
+    await expect(
+      a.approver.ask(req(), { kind: 'ask', reason: 'untrusted_site' }),
+    ).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+    expect(a.openCount()).toBe(0);
+  });
+
   it('ignores junk answers and unknown ports', async () => {
     const { a, opened } = setup();
     const answer = a.approver.ask(req(), { kind: 'ask', reason: 'untrusted_site' });
-    await Promise.resolve();
+    await vi.waitFor(() => expect(opened.length).toBeGreaterThan(0), { interval: 1 });
     const w = port(opened[0] ?? '');
     a.connect(w.p);
     w.say({ approved: 'yes' });

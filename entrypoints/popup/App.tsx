@@ -16,7 +16,7 @@ import { timeAgo } from '../../src/lib/time.js';
 import { NOTICE_KEY, PAIRING_KEY, pairingState, type PairingState } from '../../src/messages.js';
 import { getReader } from '../../src/reader.js';
 import { useLoad } from '../../src/use-load.js';
-import type { Notice } from '../../src/worker/paywall.js';
+import { pageOf, type Notice } from '../../src/worker/paywall.js';
 
 const loaded = loadConfig();
 
@@ -52,11 +52,14 @@ async function currentTab(): Promise<TabInfo | undefined> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) return undefined;
   const key = `${NOTICE_KEY}:${tab.id}`;
-  const notice = (await browser.storage.session.get(key))[key] as Notice | undefined;
+  const stored = (await browser.storage.session.get(key))[key] as Notice | undefined;
   let origin: string | undefined;
+  let notice: Notice | undefined;
   try {
     const u = new URL(tab.url ?? '');
     if (u.protocol === 'http:' || u.protocol === 'https:') origin = u.origin;
+    // The tab may have moved on since: only show a notice about the page it is on.
+    if (stored?.page === pageOf(u.href)) notice = stored;
   } catch {
     origin = undefined;
   }
