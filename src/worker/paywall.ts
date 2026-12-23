@@ -13,6 +13,8 @@ import { withoutHash } from './tab-transport.js';
 export const COOLDOWN_MS = 60_000;
 
 export interface Notice {
+  /** Origin + path (no query) of the page it is about, so another page in the tab never shows it. */
+  page: string;
   tone: 'info' | 'error';
   message: string;
 }
@@ -28,9 +30,18 @@ export interface PaywallDeps {
 
 const QUIET = new Set(['USER_REJECTED']);
 
-function noticeFor(e: unknown): Notice | undefined {
+/** Origin and path only: query strings can carry tokens (E18). */
+export function pageOf(url: string): string {
+  const u = new URL(url);
+  return `${u.origin}${u.pathname}`;
+}
+
+function noticeFor(e: unknown): Omit<Notice, 'page'> | undefined {
   if (!(e instanceof PennyError))
-    return { tone: 'error', message: 'Something went wrong. Nothing was paid.' };
+    return {
+      tone: 'error',
+      message: 'Something went wrong. Check Recent payments before you try again.',
+    };
   if (QUIET.has(e.code)) return undefined;
   switch (e.code) {
     case 'DEVICE_REVOKED':
@@ -54,8 +65,12 @@ function noticeFor(e: unknown): Notice | undefined {
     case 'WRONG_NETWORK':
       return { tone: 'error', message: "This site can't be paid with Penny." };
     case 'EXPIRED':
-    case 'PRICE_CHANGED':
       return { tone: 'error', message: 'Payment expired. Reload the page to try again.' };
+    case 'PRICE_CHANGED':
+      return {
+        tone: 'error',
+        message: 'The price kept changing, so nothing was paid. Try again in a minute.',
+      };
     default:
       return { tone: 'error', message: `Something went wrong: ${e.message}` };
   }
@@ -67,8 +82,10 @@ export function createPaywall(deps: PaywallDeps) {
   return {
     async on402(details: { tabId: number; url: string; method: string }): Promise<void> {
       if (details.tabId < 0) return;
+      const page = pageOf(details.url);
       if (details.method.toUpperCase() !== 'GET') {
         await deps.notify(details.tabId, {
+          page,
           tone: 'info',
           message:
             "This site needs in-page payments, which aren't supported yet. Nothing was paid.",
@@ -83,7 +100,10 @@ export function createPaywall(deps: PaywallDeps) {
 
       const penny = await deps.penny();
       if (penny === undefined) {
+        // Nothing was tried: after connecting, a reload must work at once.
+        recent.delete(key);
         await deps.notify(details.tabId, {
+          page,
           tone: 'info',
           message: 'This page costs money. Connect Penny to pay it.',
         });
@@ -98,7 +118,10 @@ export function createPaywall(deps: PaywallDeps) {
         );
         await deps.notify(details.tabId, undefined);
       } catch (e) {
-        await deps.notify(details.tabId, noticeFor(e));
+        // Refused before anything was signed, and the notice says to reload: let the reload through.
+        if (e instanceof PennyError && e.code === 'EXPIRED') recent.delete(key);
+        const notice = noticeFor(e);
+        await deps.notify(details.tabId, notice === undefined ? undefined : { page, ...notice });
       } finally {
         deps.transport.release(url);
         deps.changed();

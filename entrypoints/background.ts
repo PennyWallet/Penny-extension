@@ -6,7 +6,7 @@
  *
  * Roadmap: R6.02, R6.03, R6.04, R6.05, R6.06 · Req: S2, PAY8, B8 · Design: FLOW.md §3.3
  */
-import { createPenny, rpcChainIo, type Penny } from '@penny/core';
+import { createPenny, formatUsdc, rpcChainIo, type Penny } from '@penny/core';
 import { browser, type Browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { loadConfig } from '../src/config.js';
@@ -95,6 +95,8 @@ export default defineBackground(() => {
   );
 
   // ---- approvals, pairing, paywall
+  const extensionDevice = async () =>
+    (await platform.store.devices.list()).find((d) => d.surface === 'extension' && !d.revoked);
   const approvals = createApprovals({
     async openWindow(id) {
       const w = await browser.windows.create({
@@ -110,6 +112,12 @@ export default defineBackground(() => {
       await browser.windows.update(windowId, { focused: true });
     },
     newId: () => randomHex(8),
+    async remaining() {
+      const device = await extensionDevice();
+      if (device === undefined) return undefined;
+      const usage = await penny.wallet.capUsage(device);
+      return `${usage.estimated ? 'About ' : ''}${formatUsdc(usage.remaining)} USDC left today for this extension`;
+    },
   });
 
   const pairingStore = {
@@ -146,9 +154,7 @@ export default defineBackground(() => {
   const paywall = createPaywall({
     async penny() {
       const wallet = await platform.store.wallet.get();
-      const device = (await platform.store.devices.list()).find(
-        (d) => d.surface === 'extension' && !d.revoked,
-      );
+      const device = await extensionDevice();
       return wallet !== undefined && device !== undefined ? penny : undefined;
     },
     approver: approvals.approver,

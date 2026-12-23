@@ -57,6 +57,23 @@ describe('paywall', () => {
     const t = setup(undefined, false);
     await t.p.on402({ tabId: 4, url: URL_, method: 'GET' });
     expect(t.notices[0]?.[1]?.message).toContain('Connect Penny');
+    // Once connected, reloading the page must not wait out the cooldown.
+    await t.p.on402({ tabId: 4, url: URL_, method: 'GET' });
+    expect(t.notices).toHaveLength(2);
+  });
+
+  it('an expired offer can be retried by reloading, as its notice says', async () => {
+    const t = setup(() => Promise.reject(new PennyError('EXPIRED', 'late')));
+    await t.p.on402({ tabId: 4, url: URL_, method: 'GET' });
+    await t.p.on402({ tabId: 4, url: URL_, method: 'GET' });
+    expect(t.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('a notice names its page without the query string, and an unknown error never claims nothing was paid', async () => {
+    const t = setup(() => Promise.reject(new Error('storage')));
+    await t.p.on402({ tabId: 4, url: `${URL_}?token=secret`, method: 'GET' });
+    expect(t.notices[0]?.[1]?.page).toBe(URL_);
+    expect(t.notices[0]?.[1]?.message).not.toContain('Nothing was paid');
   });
 
   it('a cancel is quiet; a revoked device says it was disconnected; ignores non-tab requests', async () => {

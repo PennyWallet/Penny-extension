@@ -5,5 +5,3 @@
  */
 export const explorerTx = (hash: string): string =>
   `https://stellar.expert/explorer/testnet/tx/${hash}`;
-export const explorerAccount = (id: string): string =>
-  `https://stellar.expert/explorer/testnet/contract/${id}`;

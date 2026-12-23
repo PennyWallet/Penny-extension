@@ -30,6 +30,8 @@ export interface ApprovalDeps {
   openWindow(id: string): Promise<number | undefined>;
   focusWindow(windowId: number): Promise<void>;
   newId(): string;
+  /** What this extension may still spend today, for the sheet. The window opens without it if it fails. */
+  remaining?(): Promise<string | undefined>;
   /** How long to wait for the window to connect before treating it as closed. */
   connectTimeoutMs?: number;
 }
@@ -43,6 +45,8 @@ interface Pending {
 }
 
 export const PORT_PREFIX = 'penny-approval:';
+
+const LABEL_WAIT_MS = 1_500;
 
 const REASONS: Record<AskReason, string> = {
   untrusted_site: 'This site is new to you, or you stopped trusting it.',
@@ -58,7 +62,8 @@ export function createApprovals(deps: ApprovalDeps) {
     async ask(req: PaymentRequest, decision) {
       const open = [...pending.values()].find((p) => p.origin === req.origin);
       if (open !== undefined) {
-        if (open.windowId !== undefined) await deps.focusWindow(open.windowId);
+        if (open.windowId !== undefined)
+          await deps.focusWindow(open.windowId).catch(() => undefined);
         throw new PennyError('USER_REJECTED', 'An approval for this site is already open', {
           requestId: req.id,
         });
@@ -75,7 +80,7 @@ export function createApprovals(deps: ApprovalDeps) {
         amountLabel: formatUsdc(req.amount),
         reason: REASONS[decision.reason],
       };
-      return new Promise<ApprovalResult>((resolve) => {
+      return new Promise<ApprovalResult>((resolve, reject) => {
         const entry: Pending = {
           prompt,
           origin: req.origin,
@@ -87,8 +92,25 @@ export function createApprovals(deps: ApprovalDeps) {
           },
         };
         pending.set(id, entry);
-        void deps.openWindow(id).then((w) => {
+        const show = async () => {
+          // Extra information only: a slow RPC must not hold up the question.
+          const label = await Promise.race([
+            deps.remaining?.().catch(() => undefined),
+            new Promise<undefined>((r) => setTimeout(() => r(undefined), LABEL_WAIT_MS)),
+          ]);
+          if (label !== undefined) prompt.remainingLabel = label;
+          const w = await deps.openWindow(id);
           if (w !== undefined) entry.windowId = w;
+        };
+        show().catch((e: unknown) => {
+          // The user never saw the question, so this isn't a "no" and mustn't count toward muting the site.
+          pending.delete(id);
+          reject(
+            new PennyError('NETWORK_ERROR', "Penny couldn't open its approval window", {
+              requestId: req.id,
+              cause: e,
+            }),
+          );
         });
         setTimeout(() => {
           if (!entry.connected) entry.settle({ approved: false });
