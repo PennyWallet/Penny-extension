@@ -111,6 +111,7 @@ describe('extension pairing', () => {
     expect(t.devices).toMatchObject([
       {
         id: 'extension-abc123',
+        walletId: WALLET,
         contextRuleId: 5,
         surface: 'extension',
         capPerPeriod: 50_000_000n,
