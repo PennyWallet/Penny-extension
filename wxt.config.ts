@@ -1,12 +1,13 @@
 /**
- * WXT config + manifest. Every permission here was approved by the user on 2026-12-21 (Decision.md T24,
- * Constraints.md §1.3). Don't add, widen or swap one without asking again.
+ * WXT config + manifest. Every permission here was approved by the user (Decision.md T24, Constraints.md §1.3). Don't add, widen or swap one without asking again.
  *
  * - storage: settings and in-flight payment state across service-worker restarts.
  * - webRequest (observe only, no blocking): notice a GET main_frame 402.
  * - declarativeNetRequestWithHostAccess: one single-use session rule that adds the payment header to the
  *   reload of that exact URL. Works only where Penny has host access; no install warning.
  * - alarms: removes a leftover header rule if the worker dies before its 30 s cleanup.
+ * - activeTab: the address of the tab the user clicks Penny's icon on, so the popup can offer "Let Penny pay on
+ *   this site" there. Only that tab, only after the click; no install warning.
  * - host access: the demo merchants only; any other site is granted per site from the popup
  *   (optional_host_permissions), so install shows no "all websites" warning.
  * - externally_connectable: only the PWA may send the pairing result. incognito: not allowed (E19).
@@ -21,7 +22,7 @@ import { defineConfig } from 'wxt';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
-import { publicEnv } from './src/public-env.js';
+import { publicEnv } from '../../packages/core/src/config/public-env.js';
 
 const hub = (file: string): string => fileURLToPath(new URL(`../../${file}`, import.meta.url));
 const readEnvFile = (file: string): Record<string, string | undefined> =>
@@ -42,7 +43,13 @@ export default defineConfig({
     name: 'Penny (testnet)',
     description:
       'Pays HTTP 402 pages on Stellar testnet within limits enforced on-chain. Test USDC only.',
-    permissions: ['storage', 'webRequest', 'declarativeNetRequestWithHostAccess', 'alarms'],
+    permissions: [
+      'storage',
+      'webRequest',
+      'declarativeNetRequestWithHostAccess',
+      'alarms',
+      'activeTab',
+    ],
     // The demo shops, local and live (D25); every other site is opt-in per site.
     host_permissions: ['http://localhost:8787/*', 'https://penny-shops.vercel.app/*'],
     optional_host_permissions: ['https://*/*', 'http://*/*'],

@@ -1,7 +1,0 @@
-/**
- * Testnet explorer links (links only; Penny never calls the explorer).
- *
- * Roadmap: R6.07 (same as apps/web/src/lib/explorer.ts)
- */
-export const explorerTx = (hash: string): string =>
-  `https://stellar.expert/explorer/testnet/tx/${hash}`;
