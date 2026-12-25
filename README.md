@@ -2,7 +2,7 @@
 
 This repo holds the Penny MV3 browser extension (`@penny/extension`, WXT): pays GET page-load 402s within the device key's on-chain cap.
 
-It is one of the component repos of **[Penny](https://github.com/PennyWallet/Penny)**, a wallet that pays HTTP 402 requests (x402) on **Stellar testnet** in USDC. It's mounted as a git submodule at `apps/extension/` in the hub, and it **is not meant to be built on its own**: it depends on sibling workspace packages, the hub's `pnpm-workspace.yaml`, its lockfile and its TypeScript and ESLint config.
+It is one of the component repos of **[Penny](https://github.com/PennyWallet/Penny)**, a wallet that pays HTTP 402 requests (x402 and MPP) on **Stellar testnet** in USDC. It's mounted as a git submodule at `apps/extension/` in the hub, and it **is not meant to be built on its own**: it depends on sibling workspace packages, the hub's `pnpm-workspace.yaml`, its lockfile and its TypeScript and ESLint config.
 
 ## Work on it
 

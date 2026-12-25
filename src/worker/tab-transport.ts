@@ -12,8 +12,8 @@
  * Roadmap: R6.06 · Req: PAY8 · Design: FLOW.md §3.3
  */
 
-/** Headers that carry a payment (x402 v2, and v1's name). */
-export const PAYMENT_HEADERS = ['payment-signature', 'x-payment'] as const;
+/** Headers that carry a payment: x402 v2, v1's name, and MPP's `Authorization: Payment …`. */
+export const PAYMENT_HEADERS = ['payment-signature', 'x-payment', 'authorization'] as const;
 export const RETRY_TIMEOUT_MS = 30_000;
 
 export interface MainFrameResponse {
@@ -48,7 +48,9 @@ export function createTabTransport(deps: TabTransportDeps) {
     const payment: Array<[string, string]> = [];
     for (const name of PAYMENT_HEADERS) {
       const v = headers.get(name);
-      if (v !== null) payment.push([name, v]);
+      // Any other Authorization scheme is the caller's own login, not a payment.
+      if (v === null || (name === 'authorization' && !/^payment\s/i.test(v))) continue;
+      payment.push([name, v]);
     }
     if (tabId === undefined || payment.length === 0) return deps.fetch(input, init);
 
