@@ -1,5 +1,6 @@
 import { PennyError, type PaymentRequest } from '@penny/core';
 import { describe, expect, it, vi } from 'vitest';
+import { approvalPrompt } from '../messages.js';
 import { createApprovals, PORT_PREFIX, type PortLike } from './approvals.js';
 
 const req = (origin = 'http://localhost:8787'): PaymentRequest =>
@@ -63,6 +64,21 @@ describe('extension approvals', () => {
     w.say({ approved: true, trustSite: true });
     expect(await answer).toEqual({ approved: true, trustSite: true });
   });
+
+  it.each(['untrusted_site', 'over_autopay', 'rate_limited', 'price_changed'] as const)(
+    'tells the window why it asks: %s',
+    async (reason) => {
+      const { a, opened } = setup();
+      const answer = a.approver.ask(req(), { kind: 'ask', reason });
+      await vi.waitFor(() => expect(opened.length).toBeGreaterThan(0), { interval: 1 });
+      const w = port(opened[0] ?? '');
+      a.connect(w.p);
+      // Parsed as the window parses it: a sentence here made every reason read as a new site (R9.29).
+      expect(approvalPrompt.parse(w.sent[0]).reason).toBe(reason);
+      w.close();
+      await answer;
+    },
+  );
 
   it('closing the window, or never connecting, is a "no"', async () => {
     const { a, opened } = setup();

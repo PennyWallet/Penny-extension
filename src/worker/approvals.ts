@@ -12,7 +12,6 @@ import {
   PennyError,
   serializeAmount,
   type ApprovalResult,
-  type AskReason,
   type Approver,
   type PaymentRequest,
 } from '@penny/core';
@@ -48,13 +47,6 @@ export const PORT_PREFIX = 'penny-approval:';
 
 const LABEL_WAIT_MS = 1_500;
 
-const REASONS: Record<AskReason, string> = {
-  untrusted_site: 'This site is new to you, or you stopped trusting it.',
-  over_autopay: 'This is more than your auto-pay limit.',
-  rate_limited: 'This site was paid automatically a few seconds ago.',
-  price_changed: 'The price changed since you last saw it.',
-};
-
 export function createApprovals(deps: ApprovalDeps) {
   const pending = new Map<string, Pending>();
 
@@ -78,7 +70,7 @@ export function createApprovals(deps: ApprovalDeps) {
         payTo: req.payTo,
         amount: serializeAmount(req.amount),
         amountLabel: formatUsdc(req.amount),
-        reason: REASONS[decision.reason],
+        reason: decision.reason,
       };
       return new Promise<ApprovalResult>((resolve, reject) => {
         const entry: Pending = {

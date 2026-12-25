@@ -4,19 +4,11 @@
  *
  * Roadmap: R6.05 · Req: S3, PAY4
  */
-import type { AskReason } from '@penny/core';
 import { ApprovalSheet, TestnetBanner } from '@penny/ui';
 import { useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { approvalPrompt, type ApprovalPrompt } from '../../src/messages.js';
 import { PORT_PREFIX } from '../../src/worker/approvals.js';
-
-const REASONS = new Set<string>([
-  'untrusted_site',
-  'over_autopay',
-  'rate_limited',
-  'price_changed',
-]);
 
 export function App() {
   const [prompt, setPrompt] = useState<ApprovalPrompt | 'gone'>();
@@ -56,7 +48,7 @@ export function App() {
             resourceUrl: prompt.resourceUrl,
             ...(prompt.description === undefined ? {} : { description: prompt.description }),
           }}
-          reason={(REASONS.has(prompt.reason) ? prompt.reason : 'untrusted_site') as AskReason}
+          reason={prompt.reason}
           amountLabel={prompt.amountLabel}
           {...(prompt.remainingLabel === undefined
             ? {}
