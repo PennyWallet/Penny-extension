@@ -69,7 +69,8 @@ function noticeFor(e: unknown): Omit<Notice, 'page'> | undefined {
     case 'PRICE_CHANGED':
       return {
         tone: 'error',
-        message: 'The price kept changing, so nothing was paid. Try again in a minute.',
+        message:
+          'The price kept changing, so Penny stopped. Check Recent payments before you try again.',
       };
     default:
       return { tone: 'error', message: `Something went wrong: ${e.message}` };
