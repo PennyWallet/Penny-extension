@@ -39,6 +39,17 @@ describe('tab transport', () => {
     ]);
   });
 
+  it('an MPP credential travels the same way; any other Authorization does not', async () => {
+    const { t, calls } = setup(Promise.resolve({ status: 200, headers: [] }));
+    t.expect(URL_, 3);
+    await t.fetch(URL_, { headers: { Authorization: 'Payment abc' } });
+    expect(calls[0]).toBe(`add 7 ${URL_} tab3 [["authorization","Payment abc"]]`);
+    calls.length = 0;
+    const plain = await t.fetch(URL_, { headers: { Authorization: 'Bearer abc' } });
+    expect(await plain.text()).toBe('background');
+    expect(calls).toEqual([]);
+  });
+
   it('removes the rule even when the page never comes back', async () => {
     const { t, calls } = setup(Promise.reject(new Error('timeout')));
     t.expect(URL_, 3);
