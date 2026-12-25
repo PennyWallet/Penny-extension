@@ -1,6 +1,6 @@
 # penny-extension
 
-The Chrome extension of [Penny](https://github.com/PennyWallet/Penny), a wallet that pays HTTP **402 Payment Required** requests (x402 and MPP) in USDC on **Stellar testnet**. Open a paid page, approve the price, and the tab reloads with the content.
+The Chrome extension of [Penny](https://github.com/PennyWallet/Penny), a wallet that pays HTTP 402 Payment Required requests (x402 and MPP) in USDC on Stellar testnet. Open a paid page, approve the price, and the tab reloads with the content.
 
 It isn't in the Chrome Web Store. You build it and load it yourself.
 
@@ -19,11 +19,11 @@ In the hub (set up as below):
 
 ## What it does and doesn't do
 
-- **It asks first.** On a site you trust, up to 0.10 USDC goes through on its own. A site can't take more than 1 USDC a day. These are checks in the extension.
-- **Its own key**, up to 5 USDC a day, **enforced on-chain**. It never sees your passkey.
-- **It sees only the demo shops** until you choose **Let Penny pay on this site** on another site.
-- **Only normal page loads (GET), and only the page itself.** Forms, images and requests inside a page aren't paid, because repeating them could submit something twice.
-- **Off in incognito.**
+- It asks before paying. On a site you trust, up to 0.10 USDC goes through on its own. A site can't take more than 1 USDC a day. These are checks in the extension.
+- It has its own key, which can spend up to 5 USDC a day. That limit is enforced on-chain. It never sees your passkey.
+- It sees only the demo shops until you choose **Let Penny pay on this site** on another site.
+- It pays only for normal page loads (GET), and only for the page itself. Forms, images and requests inside a page aren't paid, because repeating them could submit something twice.
+- It's off in incognito.
 
 | Folder                                 | Job                                                                      |
 | -------------------------------------- | ------------------------------------------------------------------------ |
@@ -47,7 +47,7 @@ Tests: `pnpm --filter @penny/extension test`.
 
 Before you open a pull request, run `pnpm typecheck && pnpm lint && pnpm test` in the hub. Commit messages here must name a [roadmap](https://github.com/PennyWallet/Penny/blob/main/ROADMAP.md) task ID, such as `R6.03`. The rules for people and AI agents are in the hub: [CONTRIBUTING](https://github.com/PennyWallet/Penny/blob/main/CONTRIBUTING.md), [AGENTS](https://github.com/PennyWallet/Penny/blob/main/AGENTS.md) and [Constraints](https://github.com/PennyWallet/Penny/blob/main/Constraints.md).
 
-**Testnet only, and unaudited.** Never commit secrets.
+Penny is testnet only and unaudited. Never commit secrets.
 
 ## Licence
 
