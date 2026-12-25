@@ -22,7 +22,8 @@ export function App() {
       const parsed = approvalPrompt.safeParse(m);
       setPrompt(parsed.success ? parsed.data : 'gone');
     });
-    return () => p.disconnect();
+    // No disconnect on cleanup: the worker reads one as a "no", and React's StrictMode runs this effect twice in
+    // development builds, which ended every request at once (R9.31). Closing the window disconnects the port.
   }, []);
 
   const answer = (a: { approved: true; trustSite: boolean } | { approved: false }) => {

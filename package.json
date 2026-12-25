@@ -9,7 +9,7 @@
     "build": "wxt build",
     "typecheck": "wxt prepare && tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "build:live": "PWA_ORIGIN=https://penny-wallet-app.vercel.app MERCHANTS_ORIGIN=https://penny-shops.vercel.app RELAYER_URL=https://penny-shops.vercel.app/relay RPC_URL=https://penny-shops.vercel.app/rpc wxt build --mode live"
+    "build:live": "NODE_ENV=production PWA_ORIGIN=https://penny-wallet-app.vercel.app MERCHANTS_ORIGIN=https://penny-shops.vercel.app RELAYER_URL=https://penny-shops.vercel.app/relay RPC_URL=https://penny-shops.vercel.app/rpc wxt build --mode live"
   },
   "dependencies": {
     "@penny/core": "workspace:*",

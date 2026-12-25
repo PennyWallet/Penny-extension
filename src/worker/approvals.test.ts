@@ -80,6 +80,18 @@ describe('extension approvals', () => {
     },
   );
 
+  it('a window that connects twice (React StrictMode) still shows the request and can answer', async () => {
+    const { a, opened } = setup();
+    const answer = a.approver.ask(req(), { kind: 'ask', reason: 'untrusted_site' });
+    await vi.waitFor(() => expect(opened.length).toBeGreaterThan(0), { interval: 1 });
+    const [one, two] = [port(opened[0] ?? ''), port(opened[0] ?? '')];
+    a.connect(one.p);
+    a.connect(two.p);
+    expect(approvalPrompt.safeParse(two.sent[0]).success).toBe(true);
+    two.say({ approved: true, trustSite: false });
+    expect(await answer).toEqual({ approved: true, trustSite: false });
+  });
+
   it('closing the window, or never connecting, is a "no"', async () => {
     const { a, opened } = setup();
     const closed = a.approver.ask(req(), { kind: 'ask', reason: 'over_autopay' });
