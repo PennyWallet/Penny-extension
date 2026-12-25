@@ -4,7 +4,15 @@
  *
  * Roadmap: R6.02, R6.03, R6.05
  */
+import type { AskReason } from '@penny/core';
 import { z } from 'zod';
+
+const ASK_REASONS = [
+  'untrusted_site',
+  'over_autopay',
+  'rate_limited',
+  'price_changed',
+] as const satisfies readonly AskReason[];
 
 /** PWA → worker, through externally_connectable (pairing callback, ARCHITECTURE.md §6.7). */
 export const pairedMessage = z.object({
@@ -32,7 +40,8 @@ export const approvalPrompt = z.object({
   amount: z.string().regex(/^[0-9]+$/),
   amountLabel: z.string(),
   remainingLabel: z.string().optional(),
-  reason: z.string(),
+  /** The code from `decide()`; the shared approval sheet words it. */
+  reason: z.enum(ASK_REASONS),
 });
 export type ApprovalPrompt = z.infer<typeof approvalPrompt>;
 
