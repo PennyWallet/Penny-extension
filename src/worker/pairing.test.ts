@@ -106,7 +106,7 @@ describe('extension pairing', () => {
     const t = setup();
     await t.pairing.start();
     expect(await t.pairing.onPaired(msg, PWA)).toEqual({ ok: true });
-    expect(t.verifyFn).toHaveBeenCalledWith({ contractId: WALLET, ruleId: 5 }, PK);
+    expect(t.verifyFn).toHaveBeenCalledWith({ contractId: WALLET, ruleId: 5 }, PK, 50_000_000n);
     expect(t.wallet?.contractId).toBe(WALLET);
     expect(t.devices).toMatchObject([
       {

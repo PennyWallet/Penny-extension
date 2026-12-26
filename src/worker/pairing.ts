@@ -3,9 +3,9 @@
  * 1. start(): generate the device key, remember the request, open a small window showing the 6-character
  *    code, and open the PWA's /approve link in a tab.
  * 2. onPaired(): the PWA sends {contractId, ruleId} through externally_connectable. Only the PWA origin is
- *    accepted, and the rule is checked ON-CHAIN against this key before anything is saved.
+ *    accepted, and the rule is checked ON-CHAIN against this key and daily limit before anything is saved.
  *
- * Roadmap: R6.03 · Req: L2
+ * Roadmap: R6.03, R9.61 · Req: L2
  */
 import {
   DEFAULTS,
@@ -78,9 +78,10 @@ export function createPairing(deps: PairingDeps) {
         return { ok: false, reason: 'expired' };
       }
       const callback = { contractId: msg.data.contractId, ruleId: msg.data.ruleId };
+      const dailyLimit = parseAmount(pending.capUsdc);
       let check;
       try {
-        check = await deps.penny.pairing.verify(callback, pending.publicKey);
+        check = await deps.penny.pairing.verify(callback, pending.publicKey, dailyLimit);
       } catch {
         // Chain unreadable: keep waiting, the user can retry from the PWA's "copy these" fallback later.
         return { ok: false, reason: 'could not read the chain' };
@@ -114,7 +115,7 @@ export function createPairing(deps: PairingDeps) {
         publicKey: pending.publicKey,
         surface: 'extension',
         label: pending.label,
-        capPerPeriod: parseAmount(pending.capUsdc),
+        capPerPeriod: dailyLimit,
         periodSeconds: PERIOD_SECONDS,
         siteBudgetPerDay: DEFAULTS.siteBudgetPerDay,
         revoked: false,
