@@ -2,7 +2,7 @@
 
 The Chrome extension of [Penny](https://github.com/PennyWallet/Penny), a wallet that pays HTTP 402 Payment Required requests (x402 and MPP) in USDC on Stellar testnet. Open a paid page, approve the price, and the tab reloads with the content.
 
-It isn't in the Chrome Web Store. You build it and load it yourself.
+It isn't in the Chrome Web Store. For the live site, download the [ready-made ZIP](https://github.com/PennyWallet/Penny/releases/tag/extension-testnet) and follow the steps there, or build it yourself as below.
 
 ## Try it
 
