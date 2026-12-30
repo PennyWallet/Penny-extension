@@ -70,7 +70,7 @@ function noticeFor(e: unknown): Omit<Notice, 'page'> | undefined {
       return {
         tone: 'error',
         message:
-          'The price kept changing, so Penny stopped. Check Recent payments before you try again.',
+          'The site refused your payment and asks a different price now. It could still take the first payment for up to 2 minutes, so Penny stopped. Check Recent payments before you try again.',
       };
     default:
       return { tone: 'error', message: `Something went wrong: ${e.message}` };
