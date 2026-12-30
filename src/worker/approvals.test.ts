@@ -65,7 +65,7 @@ describe('extension approvals', () => {
     expect(await answer).toEqual({ approved: true, trustSite: true });
   });
 
-  it.each(['untrusted_site', 'over_autopay', 'rate_limited'] as const)(
+  it.each(['untrusted_site', 'over_autopay', 'rate_limited', 'price_changed'] as const)(
     'tells the window why it asks: %s',
     async (reason) => {
       const { a, opened } = setup();
