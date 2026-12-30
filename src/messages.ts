@@ -11,7 +11,6 @@ const ASK_REASONS = [
   'untrusted_site',
   'over_autopay',
   'rate_limited',
-  'price_changed',
 ] as const satisfies readonly AskReason[];
 
 /** PWA → worker, through externally_connectable (pairing callback, ARCHITECTURE.md §6.7). */
